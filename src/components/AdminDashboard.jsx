@@ -1,142 +1,118 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import "bootstrap/dist/css/bootstrap.min.css";
-import "./Admin.css"; // Importando el nuevo archivo CSS
+import { useState } from "react";
+import { api } from "../api";
+import { Encabezado, Icono } from "./ui";
+
+const VENDEDORES = [
+  ["V0030", "ALEJANDRA"], ["V0011", "MARCOS"], ["V0042", "EDGAR"], ["V0010", "MOLINA"],
+  ["V0020", "CARLOS"], ["V0009", "DAYANA"], ["V0007", "FELIPE"], ["MF", "MEDICAL FARMA"],
+];
+const nombreDe = (codigo) => VENDEDORES.find(([v]) => v === codigo)?.[1] || codigo;
+const ddmmaaaa = (iso) => iso.split("-").reverse().join("/");
 
 const AdminDashboard = () => {
-  const navigate = useNavigate();
   const [vendedor, setVendedor] = useState("");
   const [fechaInicio, setFechaInicio] = useState("");
   const [fechaFin, setFechaFin] = useState("");
-  const [resultados, setResultados] = useState([]);
+  const [visitas, setVisitas] = useState(null); // null = sin consultar
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState("");
+  // En pantalla se omite lo que ya fija el filtro consultado; el Excel lleva todo
+  const [fijo, setFijo] = useState({ vendedor: false, fecha: false });
 
-  useEffect(() => {
-    const rol = localStorage.getItem("rol");
-    if (rol !== "admin") {
-      navigate("/"); // Si no es admin, redirigir al login
+  const buscar = async (e) => {
+    e.preventDefault();
+    setCargando(true);
+    setError("");
+    setVisitas(null);
+    try {
+      const data = await api("/reporte", {
+        vendedor,
+        fechaInicio: ddmmaaaa(fechaInicio),
+        fechaFin: ddmmaaaa(fechaFin),
+      });
+      // La respuesta es { visita1, visita2, ... }
+      const n = (k) => parseInt(k.replace("visita", ""), 10);
+      setFijo({ vendedor: vendedor !== "", fecha: fechaInicio === fechaFin });
+      setVisitas(Object.keys(data).sort((a, b) => n(a) - n(b)).map((k) => data[k]));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setCargando(false);
     }
-  }, [navigate]);
-
-  const formatFecha = (fecha) => {
-    if (!fecha) return "";
-    const [year, month, day] = fecha.split("-");
-    return `${day}/${month}/${year}`;
   };
 
-  const handleBuscar = async () => {
-    try {
-      const response = await fetch("https://re5gs22uz2.execute-api.sa-east-1.amazonaws.com/reporte", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          vendedor,
-          fechaInicio: formatFecha(fechaInicio),
-          fechaFin: formatFecha(fechaFin),
-        }),
-      });
-      const data = await response.json();
-      
-      // Convertimos el objeto en un array ordenada por la clave "visitaX"
-      const visitasArray = Object.keys(data)
-        .sort((a, b) => parseInt(a.replace("visita", "")) - parseInt(b.replace("visita", "")))
-        .map((key) => data[key]);
-
-      setResultados(visitasArray);
-    } catch (error) {
-      console.error("Error al realizar la consulta:", error);
-    }
+  const exportarExcel = async () => {
+    const XLSX = await import("xlsx");
+    const hoja = XLSX.utils.json_to_sheet(visitas.map((v) => ({
+      Fecha: v.fecha,
+      Mes: v.mes,
+      Hora: v.hora,
+      Vendedor: nombreDe(v.vendedor),
+      "Código Cliente": v.clienteCodigo,
+      "Nombre Cliente": v.clienteNombre,
+      "Tipo de Visita": v.tipoVisita || "",
+      Observación: v.observacion,
+    })));
+    hoja["!cols"] = [12, 12, 10, 18, 18, 80, 18, 150].map((wch) => ({ wch }));
+    const libro = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(libro, hoja, "Reporte");
+    XLSX.writeFile(libro, `reporte_visitas_${new Date().toISOString().slice(0, 10)}.xlsx`);
   };
 
   return (
-    <div className="container dashboard-container">
-      <div className="form-container">
-        <h2>Administración</h2>
-        <div className="form-row">
-          <div className="form-group">
-            <label className="form-label">Seleccionar Vendedor</label>
-            <select
-              className="form-select"
-              value={vendedor}
-              onChange={(e) => setVendedor(e.target.value)}
-            >
-              <option value="">TODOS</option>
-              <option value="V0030">ALEJANDRA</option>
-              <option value="V0011">CHEO</option>
-              <option value="V0042">EDGAR</option>
-              <option value="V0010">MOLINA</option>
+    <div className="pantalla ancha">
+      <Encabezado titulo="Reporte de visitas" sub="Administración" />
+      <main className="hoja">
+        <form className="filtros" onSubmit={buscar}>
+          <label>Vendedor
+            <select className="campo" value={vendedor} onChange={(e) => setVendedor(e.target.value)}>
+              <option value="">Todos</option>
+              {VENDEDORES.map(([v, nombre]) => <option key={v} value={v}>{nombre}</option>)}
             </select>
-          </div>
-          <div className="form-group">
-            <label className="form-label">Fecha Inicial</label>
-            <input
-              type="date"
-              className="form-control"
-              value={fechaInicio}
-              onChange={(e) => setFechaInicio(e.target.value)}
-            />
-          </div>
-          <div className="form-group">
-            <label className="form-label">Fecha Final</label>
-            <input
-              type="date"
-              className="form-control"
-              value={fechaFin}
-              onChange={(e) => setFechaFin(e.target.value)}
-            />
-          </div>
-          <button className="btn btn-primary" onClick={handleBuscar}>
-            Buscar
-          </button>
-          <button
-            className="btn btn-secondary"
-            onClick={() => {
-              localStorage.removeItem("username");
-              localStorage.removeItem("rol");
-              navigate("/"); // Cerrar sesión y redirigir al login
-            }}
-          >
-            Cerrar Sesión
-          </button>
-        </div>
-      </div>
-      <div className="table-container">
-        {resultados.length > 0 && (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Fecha</th>
-                <th>Hora</th>
-                <th>Codigo Cliente</th>
-                <th>Nombre Cliente</th>
-                <th>Observacion</th>
-                <th>Ubicación</th>
-              </tr>
-            </thead>
-            <tbody>
-              {resultados.map((visita, index) => (
-                <tr key={index}>
-                  <td>{visita.fecha}</td>
-                  <td>{visita.hora}</td>
-                  <td>{visita.clienteCodigo}</td>
-                  <td>{visita.clienteNombre}</td> 
-                  <td>{visita.observacion}</td> 
-                  <td>
-                    <a
-                      href={`https://www.google.com/maps?q=${visita.latitud},${visita.longitud}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Ver en Mapa
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          </label>
+          <label>Desde
+            <input type="date" className="campo" required value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} />
+          </label>
+          <label>Hasta
+            <input type="date" className="campo" required min={fechaInicio} value={fechaFin} onChange={(e) => setFechaFin(e.target.value)} />
+          </label>
+          <button className="btn" disabled={cargando}><Icono n="search" /> {cargando ? "Buscando..." : "Buscar"}</button>
+        </form>
+
+        {error && <p className="aviso mal" role="alert">{error}</p>}
+        {visitas?.length === 0 && <p className="cuenta">No hay visitas en esas fechas.</p>}
+        {visitas?.length > 0 && (
+          <>
+            <div className="resumen">
+              <p className="cuenta">{visitas.length === 1 ? "1 visita" : `${visitas.length} visitas`}</p>
+              <button type="button" className="enlace" onClick={exportarExcel}><Icono n="down" s={18} /> Exportar Excel</button>
+            </div>
+            <table>
+              <thead>
+                <tr>{!fijo.fecha && <th>Fecha</th>}<th>Hora</th>{!fijo.vendedor && <th>Vendedor</th>}<th>Código</th><th>Cliente</th><th>Tipo</th><th>Observación</th><th>Ubicación</th></tr>
+              </thead>
+              <tbody>
+                {visitas.map((v, i) => (
+                  <tr key={v.id || i}>
+                    {!fijo.fecha && <td className="f">{v.fecha}</td>}
+                    <td className="h">{v.hora}</td>
+                    {!fijo.vendedor && <td className="v">{nombreDe(v.vendedor)}</td>}
+                    <td className="c">{v.clienteCodigo}</td>
+                    <td className="n">{v.clienteNombre}</td>
+                    <td className="t">{v.tipoVisita}</td>
+                    <td className="o">{v.observacion}</td>
+                    <td className="u">
+                      <a href={`https://www.google.com/maps?q=${v.latitud},${v.longitud}`} target="_blank" rel="noopener noreferrer">
+                        <Icono n="pin" s={18} /> Ver mapa
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
         )}
-      </div>
+      </main>
     </div>
   );
 };
