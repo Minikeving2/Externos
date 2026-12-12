@@ -89,7 +89,7 @@ const AdminDashboard = () => {
             </div>
             <table>
               <thead>
-                <tr>{!fijo.fecha && <th>Fecha</th>}<th>Hora</th>{!fijo.vendedor && <th>Vendedor</th>}<th>Código</th><th>Cliente</th><th>Tipo</th><th>Observación</th><th>Ubicación</th></tr>
+                <tr>{!fijo.fecha && <th className="f">Fecha</th>}<th className="h">Hora</th>{!fijo.vendedor && <th className="v">Vendedor</th>}<th className="c">Código</th><th className="n">Cliente</th><th className="t">Tipo</th><th className="o">Observación</th><th className="u">Ubicación</th></tr>
               </thead>
               <tbody>
                 {visitas.map((v, i) => (

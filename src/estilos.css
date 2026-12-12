@@ -100,7 +100,7 @@ td.t, td.o, td.u { grid-column: 1 / -1; }
 td.t { font-weight: 700; color: var(--azul); }
 td a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--azul); font-weight: 700; text-decoration: none; white-space: nowrap; }
 
-@media (min-width: 900px) {
+@media (min-width: 1100px) {
   .pantalla.ancha { max-width: none; }
   .ancha .cabecera, .ancha .hoja { padding-inline: max(32px, calc((100% - 1280px) / 2)); }
   .ancha .hoja { padding-top: 26px; gap: 16px; }
@@ -121,8 +121,25 @@ td a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; co
 }
 
 select.campo { appearance: none; -webkit-appearance: none; padding-right: 38px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230b57d0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center; }
-@media (min-width: 900px) { .ancha td.v { white-space: nowrap; } }
 
 /* Con flex, Safari estira los iconos que pone dentro del campo (mayúsculas, contraseñas, calendario) */
 input.campo, select.campo { display: block; min-width: 0; }
 svg { flex: none; }
+
+input[type="date"].campo { padding-block: 11px; }
+/* Anchos fijos: Cliente y Observación se reparten lo que sobra */
+@media (min-width: 1100px) {
+  .ancha table { table-layout: fixed; }
+  .ancha th.f { width: 118px; }
+  .ancha th.h { width: 76px; }
+  .ancha th.v { width: 128px; }
+  .ancha th.c { width: 92px; }
+  .ancha th.t { width: 130px; }
+  .ancha th.u { width: 130px; }
+  .ancha td { overflow-wrap: break-word; }
+}
+/* Pantalla muy baja (celular acostado): se desplaza toda la página */
+@media (max-height: 500px) {
+  .pantalla { height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; }
+  .hoja { flex: 1 0 auto; overflow: visible; }
+}
