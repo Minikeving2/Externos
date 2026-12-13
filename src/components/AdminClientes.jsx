@@ -23,10 +23,13 @@ const AdminClientes = () => {
   const [params, setParams] = useSearchParams();
   const lista = useRef(null);
   const posicion = useRef(0);
+  const confirmacion = useRef(null);
 
   // El cliente abierto vive en la URL, así "atrás" vuelve a la lista
-  const editando = borrador && params.get("editar") === borrador.codigo &&
-    clientes?.some((c) => c.codigo === borrador.codigo) ? borrador : null;
+  const abierto = borrador && (borrador.nuevo
+    ? params.has("nuevo")
+    : params.get("editar") === borrador.codigo && clientes?.some((c) => c.codigo === borrador.codigo));
+  const editando = abierto ? borrador : null;
 
   useLayoutEffect(() => {
     if (!editando && lista.current) lista.current.scrollTop = posicion.current;
@@ -35,7 +38,7 @@ const AdminClientes = () => {
   const abrir = (c) => {
     posicion.current = lista.current.scrollTop;
     setBorrador({ ...c, nombre: c.nombre || "", zona: c.zona || "" });
-    setParams({ editar: c.codigo });
+    setParams(c.nuevo ? { nuevo: 1 } : { editar: c.codigo });
     setAviso(null);
   };
   const cerrar = () => navigate(-1);
@@ -65,17 +68,32 @@ const AdminClientes = () => {
     }
   };
 
+  const crear = ({ nombre, zona, codigo: escrito }) => {
+    const codigo = escrito.trim();
+    // /saveCliente sobrescribe sin avisar: un código repetido borraría los datos del otro cliente
+    const repetido = clientes.find((c) => c.codigo === codigo);
+    if (!codigo || !nombre || repetido) {
+      return setAviso({ mal: true, texto: repetido ? `El código ${codigo} ya es de ${repetido.nombre}.` : "Escribe el código y el nombre." });
+    }
+    enviar("/saveCliente", { Hoja1: [{ CODIGO: codigo, nombre, zona }] },
+      (todos) => [...todos, { codigo, nombre, zona }],
+      `Cliente ${nombre} creado.`);
+  };
+
   const guardar = (e) => {
     e.preventDefault();
     const nuevo = { ...editando, nombre: editando.nombre.trim().normalize("NFC").toUpperCase() };
+    if (editando.nuevo) return crear(nuevo);
     enviar("/editarCliente", { codigo: nuevo.codigo, nombre: nuevo.nombre, zona: nuevo.zona },
       (todos) => todos.map((c) => (c.codigo === nuevo.codigo ? nuevo : c)),
       `Cliente ${nuevo.nombre} actualizado.`);
   };
 
+  // El nombre guardado, no el que se esté escribiendo en el formulario
+  const original = clientes?.find((c) => c.codigo === editando?.codigo);
+
   const eliminar = () => {
-    const original = clientes.find((c) => c.codigo === editando.codigo);
-    if (!window.confirm(`¿Eliminar a ${original.nombre} (código ${original.codigo})? No se puede deshacer.`)) return;
+    confirmacion.current.close();
     enviar("/eliminarCliente", { codigo: original.codigo },
       (todos) => todos.filter((c) => c.codigo !== original.codigo),
       `Cliente ${original.nombre} eliminado.`);
@@ -83,11 +101,17 @@ const AdminClientes = () => {
 
   return (
     <div className="pantalla ancha">
-      <Encabezado titulo={editando ? "Editar cliente" : "Clientes"} sub="Administración" />
+      <Encabezado titulo={editando ? (editando.nuevo ? "Nuevo cliente" : "Editar cliente") : "Clientes"} sub="Administración" />
       {editando ? (
         <main className="hoja" key="editar">
           <form className="edicion" onSubmit={guardar}>
-            <span className="etiqueta">Código {editando.codigo}</span>
+            {editando.nuevo ? (
+              <>
+                <label htmlFor="codigo">Código</label>
+                <input id="codigo" className="campo" required autoComplete="off" value={editando.codigo}
+                  onChange={(e) => { setBorrador({ ...editando, codigo: e.target.value }); setAviso(null); }} />
+              </>
+            ) : <span className="etiqueta">Código {editando.codigo}</span>}
             <label htmlFor="nombre">Nombre</label>
             <textarea id="nombre" className="campo" rows="3" required value={editando.nombre}
               onChange={(e) => setBorrador({ ...editando, nombre: e.target.value.replace(/\n/g, " ") })} />
@@ -101,8 +125,21 @@ const AdminClientes = () => {
             <button className="btn" disabled={enviando}>{enviando ? "Enviando..." : "Guardar"}</button>
             <button type="button" className="enlace" disabled={enviando}
               onClick={() => { cerrar(); setAviso(null); }}>Cancelar</button>
-            <button type="button" className="enlace peligro" disabled={enviando} onClick={eliminar}>Eliminar cliente</button>
+            {!editando.nuevo && (
+              <button type="button" className="enlace peligro" disabled={enviando}
+                onClick={() => confirmacion.current.showModal()}>Eliminar cliente</button>
+            )}
           </form>
+          {original && (
+            <dialog ref={confirmacion} className="confirmacion" aria-labelledby="pregunta">
+              <h2 id="pregunta">¿Seguro que quieres eliminar este cliente?</h2>
+              <p><b>{original.nombre}</b>Código {original.codigo}</p>
+              <p>No se puede deshacer.</p>
+              {/* Cancelar va primero para que reciba el foco y Enter no borre */}
+              <button type="button" className="btn" onClick={() => confirmacion.current.close()}>Cancelar</button>
+              <button type="button" className="enlace peligro" onClick={eliminar}>Sí, eliminar</button>
+            </dialog>
+          )}
         </main>
       ) : (
         <main className="hoja" key="lista" ref={lista}>
@@ -117,6 +154,10 @@ const AdminClientes = () => {
               {ZONAS.map((z) => <option key={z}>{z}</option>)}
             </select>
           </div>
+          {/* Sin la lista no se puede comprobar si el código ya existe */}
+          {clientes && (
+            <button type="button" className="manual" onClick={() => abrir({ nuevo: true, codigo: "" })}>+ Agregar cliente</button>
+          )}
           {errorCarga && <p className="aviso mal" role="alert">{errorCarga}</p>}
           {!clientes && !errorCarga && <p className="cuenta">Cargando clientes...</p>}
           {clientes && <p className="cuenta">{visibles.length === 1 ? "1 cliente" : `${visibles.length} clientes`}</p>}
