@@ -50,5 +50,12 @@ export const Pestanas = () => (
   </nav>
 );
 
+export const PestanasAdmin = () => (
+  <nav className="pestanas">
+    <NavLink to="/admin-dashboard"><i><Icono n="list" /></i>Reporte</NavLink>
+    <NavLink to="/admin-clientes"><i><Icono n="users" /></i>Clientes</NavLink>
+  </nav>
+);
+
 export const iniciales = (nombre = "") =>
   nombre.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase();

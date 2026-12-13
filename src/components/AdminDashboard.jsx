@@ -1,23 +1,24 @@
-import { useState } from "react";
-import { api } from "../api";
-import { Encabezado, Icono } from "./ui";
+import { useEffect, useState } from "react";
+import { api, memoria } from "../api";
+import { VENDEDORES } from "../vendedores";
+import { Encabezado, Icono, PestanasAdmin } from "./ui";
 
-const VENDEDORES = [
-  ["V0030", "ALEJANDRA"], ["V0011", "MARCOS"], ["V0042", "EDGAR"], ["V0010", "MOLINA"],
-  ["V0020", "CARLOS"], ["V0009", "DAYANA"], ["V0007", "FELIPE"], ["MF", "MEDICAL FARMA"],
-];
 const nombreDe = (codigo) => VENDEDORES.find(([v]) => v === codigo)?.[1] || codigo;
 const ddmmaaaa = (iso) => iso.split("-").reverse().join("/");
 
 const AdminDashboard = () => {
-  const [vendedor, setVendedor] = useState("");
-  const [fechaInicio, setFechaInicio] = useState("");
-  const [fechaFin, setFechaFin] = useState("");
-  const [visitas, setVisitas] = useState(null); // null = sin consultar
+  const [vendedor, setVendedor] = useState(memoria.reporte?.vendedor || "");
+  const [fechaInicio, setFechaInicio] = useState(memoria.reporte?.fechaInicio || "");
+  const [fechaFin, setFechaFin] = useState(memoria.reporte?.fechaFin || "");
+  const [visitas, setVisitas] = useState(memoria.reporte?.visitas || null); // null = sin consultar
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
   // En pantalla se omite lo que ya fija el filtro consultado; el Excel lleva todo
-  const [fijo, setFijo] = useState({ vendedor: false, fecha: false });
+  const [fijo, setFijo] = useState(memoria.reporte?.fijo || { vendedor: false, fecha: false });
+
+  useEffect(() => {
+    memoria.reporte = { vendedor, fechaInicio, fechaFin, visitas, fijo };
+  }, [vendedor, fechaInicio, fechaFin, visitas, fijo]);
 
   const buscar = async (e) => {
     e.preventDefault();
@@ -113,6 +114,7 @@ const AdminDashboard = () => {
           </>
         )}
       </main>
+      <PestanasAdmin />
     </div>
   );
 };

@@ -1,7 +1,12 @@
 const BASE = "https://re5gs22uz2.execute-api.sa-east-1.amazonaws.com";
 
-export const cerrarSesion = () =>
+// Lo que una pantalla recuerda al cambiar de pestaña (solo mientras la página sigue abierta)
+export const memoria = {};
+
+export const cerrarSesion = () => {
+  delete memoria.reporte;
   ["username", "rol", "zona", "token"].forEach((k) => localStorage.removeItem(k));
+};
 
 export async function api(ruta, cuerpo) {
   let res;
