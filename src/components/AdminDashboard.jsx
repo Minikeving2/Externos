@@ -103,8 +103,8 @@ const AdminDashboard = () => {
                     <td className="t">{v.tipoVisita}</td>
                     <td className="o">{v.observacion}</td>
                     <td className="u">
-                      <a href={`https://www.google.com/maps?q=${v.latitud},${v.longitud}`} target="_blank" rel="noopener noreferrer">
-                        <Icono n="pin" s={18} /> Ver mapa
+                      <a href={`https://www.google.com/maps?q=${v.latitud},${v.longitud}`} target="_blank" rel="noopener noreferrer" aria-label={`Ver mapa de ${v.clienteNombre}`}>
+                        <Icono n="pin" s={18} /> <span>Ver mapa</span>
                       </a>
                     </td>
                   </tr>

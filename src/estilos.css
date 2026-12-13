@@ -169,3 +169,25 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .confirmacion p { color: var(--suave); overflow-wrap: anywhere; }
 .confirmacion p b { display: block; color: var(--tinta); }
 .confirmacion .enlace { justify-content: center; min-height: 44px; }
+
+/* Login en computador: marca a la izquierda y formulario a la derecha (el celular no cambia) */
+@media (min-width: 900px) and (min-height: 501px) {
+  .acceso { max-width: none; flex-direction: row; }
+  .acceso .marca { padding: 40px; }
+  .acceso .marca svg { width: 64px; height: 64px; }
+  .acceso .marca h1 { font-size: 52px; }
+  .acceso .marca p { font-size: 18px; }
+  .acceso .hoja { width: 45%; max-width: 620px; margin: 0; justify-content: center; border-radius: 32px 0 0 32px; padding: 40px max(40px, calc((min(45vw, 620px) - 380px) / 2)); }
+}
+
+/* Registros compactos en celular: hora, código y tipo en un renglón; el mapa en la esquina */
+@media (max-width: 1099px) {
+  tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; position: relative; }
+  td.n { width: 100%; min-height: 40px; padding-right: 52px; line-height: 1.3; }
+  td.h { color: var(--tinta); font-weight: 800; font-size: 14px; }
+  td.t { margin-left: auto; padding: 3px 9px; border-radius: 99px; background: var(--tinte); font-size: 11.5px; }
+  td.o { width: 100%; color: var(--tinta); font-size: 14px; }
+  td.u { position: absolute; top: 10px; right: 10px; }
+  td.u a { width: 44px; height: 44px; justify-content: center; border-radius: 12px; background: var(--tinte); }
+  td.u span { display: none; }
+}
