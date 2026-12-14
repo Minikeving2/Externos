@@ -59,5 +59,20 @@ export const PestanasAdmin = () => (
   </nav>
 );
 
+// Estado vacío: dice qué hacer en vez de dejar la pantalla en blanco
+export const Vacio = ({ icono, titulo, children }) => (
+  <div className="vacio">
+    <i><Icono n={icono} s={28} /></i>
+    <b>{titulo}</b>
+    {children && <p>{children}</p>}
+  </div>
+);
+
+export const Esqueleto = () => (
+  <div className="esqueleto" role="status" aria-label="Cargando">
+    <span /><span /><span /><span />
+  </div>
+);
+
 export const iniciales = (nombre = "") =>
   nombre.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("").toUpperCase();

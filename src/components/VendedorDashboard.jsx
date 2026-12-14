@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { api } from "../api";
 import BuscarCliente from "./BuscarCliente";
-import { Encabezado, Icono, Pestanas } from "./ui";
+import { Encabezado, Icono, Pestanas, iniciales } from "./ui";
 
 const TIPOS = [
   ["RECAUDO CARTERA", "Recaudo cartera", "money"],
@@ -26,12 +26,22 @@ const dos = (n) => String(n).padStart(2, "0");
 
 const VendedorDashboard = () => {
   const { state } = useLocation(); // cliente elegido desde "Mis clientes"
-  const [cliente, setCliente] = useState(state?.cliente || SIN_CLIENTE);
-  const [observacion, setObservacion] = useState("");
-  const [tipoVisita, setTipoVisita] = useState("");
+  // El borrador sobrevive a una sesión vencida o a que el celular recargue la página
+  const clave = `borrador:${localStorage.getItem("username")}`;
+  const [borrador] = useState(() => JSON.parse(localStorage.getItem(clave) || "{}"));
+  const [cliente, setCliente] = useState(state?.cliente || borrador.cliente || SIN_CLIENTE);
+  const [observacion, setObservacion] = useState(borrador.observacion || "");
+  const [tipoVisita, setTipoVisita] = useState(borrador.tipoVisita || "");
   const [buscando, setBuscando] = useState(false);
   const [guardando, setGuardando] = useState(false);
   const [aviso, setAviso] = useState(null);
+
+  useEffect(() => {
+    // Tras el 401 ya no hay username: no se escribe bajo otra clave
+    if (localStorage.getItem("username")) {
+      localStorage.setItem(clave, JSON.stringify({ cliente, observacion, tipoVisita }));
+    }
+  }, [clave, cliente, observacion, tipoVisita]);
 
   const guardar = async (e) => {
     e.preventDefault();
@@ -77,7 +87,7 @@ const VendedorDashboard = () => {
       <main className="hoja">
         <span className="etiqueta">Cliente</span>
         <button type="button" className="campo selector" onClick={() => setBuscando(true)}>
-          <Icono n="search" />
+          {cliente.nombre ? <b className="ini">{iniciales(cliente.nombre)}</b> : <Icono n="search" />}
           {cliente.nombre ? (
             <span className="tx">{cliente.nombre}<small>{cliente.codigo ? `Código ${cliente.codigo}` : "Escrito a mano"}</small></span>
           ) : (
@@ -102,9 +112,14 @@ const VendedorDashboard = () => {
           onChange={(e) => setObservacion(e.target.value)} />
       </main>
       <div className="pie">
-        {aviso && <p className={`aviso ${aviso.mal ? "mal" : "bien"}`} role="alert">{aviso.texto}</p>}
+        {aviso && (
+          <p className={`aviso ${aviso.mal ? "mal" : "bien"}`} role="alert">
+            {!aviso.mal && <Icono n="check" s={18} />} {aviso.texto}
+          </p>
+        )}
         <button className="btn" disabled={guardando}>
-          <Icono n="pin" /> {guardando ? "Guardando..." : "Guardar visita"}
+          {guardando ? <span className="giro" aria-hidden="true" /> : <Icono n="pin" />}
+          {guardando ? "Guardando..." : "Guardar visita"}
         </button>
         <small>Se guardará tu ubicación actual</small>
       </div>

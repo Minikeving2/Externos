@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { VENDEDORES } from "../vendedores";
-import { Encabezado, Icono, PestanasAdmin, iniciales } from "./ui";
+import { Encabezado, Esqueleto, Icono, PestanasAdmin, Vacio, iniciales } from "./ui";
 
 const ZONAS = VENDEDORES.map(([, nombre]) => nombre);
 const normal = (t = "") => t.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
@@ -123,7 +123,7 @@ const AdminClientes = () => {
               {[...new Set([...ZONAS, editando.zona])].filter(Boolean).map((z) => <option key={z}>{z}</option>)}
             </select>
             <button className="btn" disabled={enviando}>{enviando ? "Enviando..." : "Guardar"}</button>
-            <button type="button" className="enlace" disabled={enviando}
+            <button type="button" className="secundario" disabled={enviando}
               onClick={() => { cerrar(); setAviso(null); }}>Cancelar</button>
             {!editando.nuevo && (
               <button type="button" className="enlace peligro" disabled={enviando}
@@ -154,13 +154,20 @@ const AdminClientes = () => {
               {ZONAS.map((z) => <option key={z}>{z}</option>)}
             </select>
           </div>
+          {errorCarga && <p className="aviso mal" role="alert">{errorCarga}</p>}
+          {!clientes && !errorCarga && <Esqueleto />}
           {/* Sin la lista no se puede comprobar si el código ya existe */}
           {clientes && (
-            <button type="button" className="manual" onClick={() => abrir({ nuevo: true, codigo: "" })}>+ Agregar cliente</button>
+            <div className="resumen">
+              <p className="cuenta">{visibles.length === 1 ? "1 cliente" : `${visibles.length} clientes`}</p>
+              <button type="button" className="enlace" onClick={() => abrir({ nuevo: true, codigo: "" })}>
+                <Icono n="plus" /> Agregar cliente
+              </button>
+            </div>
           )}
-          {errorCarga && <p className="aviso mal" role="alert">{errorCarga}</p>}
-          {!clientes && !errorCarga && <p className="cuenta">Cargando clientes...</p>}
-          {clientes && <p className="cuenta">{visibles.length === 1 ? "1 cliente" : `${visibles.length} clientes`}</p>}
+          {clientes && visibles.length === 0 && (
+            <Vacio icono="search" titulo="Ningún cliente coincide">Revisa el nombre, el código o el vendedor elegido.</Vacio>
+          )}
           <div className="tarjetas">
             {visibles.map((c) => (
               <button type="button" className="item" key={c.codigo} onClick={() => abrir(c)}>

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { api } from "../api";
+import { api, sesion } from "../api";
 import Recorrido from "./Recorrido";
 import { Icono } from "./ui";
 
@@ -21,7 +21,7 @@ const Login = () => {
   const clave = useRef(null);
 
   // Con la sesión abierta no se vuelve a pedir la clave
-  const destino = localStorage.getItem("token") && RUTAS[localStorage.getItem("rol")];
+  const destino = RUTAS[sesion()];
   if (destino) return <Navigate to={destino} replace />;
 
   const entrar = async (e) => {

@@ -8,6 +8,16 @@ export const cerrarSesion = () => {
   ["username", "rol", "zona", "token"].forEach((k) => localStorage.removeItem(k));
 };
 
+// Rol de la sesión si el token no ha vencido (dura 12 h). La firma la valida el servidor.
+export const sesion = () => {
+  try {
+    const datos = localStorage.getItem("token").split(".")[0].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(datos)).exp > Date.now() ? localStorage.getItem("rol") : null;
+  } catch {
+    return null;
+  }
+};
+
 export async function api(ruta, cuerpo) {
   let res;
   try {

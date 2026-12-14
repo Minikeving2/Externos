@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
 import { api, memoria } from "../api";
 import { VENDEDORES } from "../vendedores";
-import { Encabezado, Icono, PestanasAdmin } from "./ui";
+import { Encabezado, Esqueleto, Icono, PestanasAdmin, Vacio } from "./ui";
 
 const nombreDe = (codigo) => VENDEDORES.find(([v]) => v === codigo)?.[1] || codigo;
 const ddmmaaaa = (iso) => iso.split("-").reverse().join("/");
+
+const aISO = (d) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+const RANGOS = [
+  ["Hoy", (d) => d],
+  ["Últimos 7 días", (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - 6)],
+  ["Este mes", (d) => new Date(d.getFullYear(), d.getMonth(), 1)],
+];
 
 const AdminDashboard = () => {
   const [vendedor, setVendedor] = useState(memoria.reporte?.vendedor || "");
@@ -42,6 +49,8 @@ const AdminDashboard = () => {
     }
   };
 
+  const hoy = new Date();
+
   const exportarExcel = async () => {
     const XLSX = await import("xlsx");
     const hoja = XLSX.utils.json_to_sheet(visitas.map((v) => ({
@@ -64,6 +73,15 @@ const AdminDashboard = () => {
     <div className="pantalla ancha">
       <Encabezado titulo="Reporte de visitas" sub="Administración" />
       <main className="hoja">
+        <div className="filtro rangos" role="group" aria-label="Rangos rápidos de fecha">
+          {RANGOS.map(([texto, desde]) => {
+            const inicio = aISO(desde(hoy));
+            return (
+              <button type="button" key={texto} aria-pressed={fechaInicio === inicio && fechaFin === aISO(hoy)}
+                onClick={() => { setFechaInicio(inicio); setFechaFin(aISO(hoy)); }}>{texto}</button>
+            );
+          })}
+        </div>
         <form className="filtros" onSubmit={buscar}>
           <label>Vendedor
             <select className="campo" value={vendedor} onChange={(e) => setVendedor(e.target.value)}>
@@ -81,7 +99,13 @@ const AdminDashboard = () => {
         </form>
 
         {error && <p className="aviso mal" role="alert">{error}</p>}
-        {visitas?.length === 0 && <p className="cuenta">No hay visitas en esas fechas.</p>}
+        {cargando && <Esqueleto />}
+        {!cargando && !error && !visitas && (
+          <Vacio icono="pin" titulo="Consulta las visitas">Elige el vendedor y las fechas, y pulsa Buscar.</Vacio>
+        )}
+        {visitas?.length === 0 && (
+          <Vacio icono="list" titulo="No hay visitas en esas fechas">Prueba con otro rango o con todos los vendedores.</Vacio>
+        )}
         {visitas?.length > 0 && (
           <>
             <div className="resumen">

@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Navigate, Route, Routes } from "react-router-dom";
+import { sesion } from "./api";
 import Login from "./components/Login";
 import VendedorDashboard from "./components/VendedorDashboard";
 import AdminDashboard from "./components/AdminDashboard";
@@ -7,7 +8,7 @@ import PanelClientes from "./components/PanelClientes";
 
 // Solo para navegar: la seguridad real la ponen las Lambdas con el token
 const Solo = ({ rol, children }) =>
-  localStorage.getItem("rol") === rol && localStorage.getItem("token") ? children : <Navigate to="/" replace />;
+  sesion() === rol ? children : <Navigate to="/" replace />;
 
 const App = () => (
   <Router>

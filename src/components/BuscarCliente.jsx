@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
-import { Icono, iniciales } from "./ui";
+import { Esqueleto, Icono, Vacio, iniciales } from "./ui";
 
 const BuscarCliente = ({ onElegir, onVolver }) => {
   const [texto, setTexto] = useState("");
@@ -39,8 +39,10 @@ const BuscarCliente = ({ onElegir, onVolver }) => {
       </header>
       <main className="hoja">
         {error && <p className="aviso mal" role="alert">{error}</p>}
-        {buscando && <p className="cuenta">Buscando...</p>}
-        {!buscando && !clientes && !error && <p className="cuenta">Escribe el nombre y pulsa Buscar en el teclado.</p>}
+        {buscando && <Esqueleto />}
+        {!buscando && !clientes && !error && (
+          <Vacio icono="search" titulo="Busca tu cliente">Escribe el nombre y pulsa Buscar en el teclado.</Vacio>
+        )}
         {!buscando && clientes && (
           <>
             <p className="cuenta">{clientes.length === 1 ? "1 resultado" : `${clientes.length} resultados`}</p>

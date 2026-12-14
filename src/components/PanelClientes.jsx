@@ -1,16 +1,20 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api";
-import { Encabezado, Icono, Pestanas, iniciales } from "./ui";
+import { Encabezado, Esqueleto, Icono, Pestanas, Vacio, iniciales } from "./ui";
 
 const normal = (t = "") => t.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
 const fecha = (iso) => iso.split("-").reverse().join("/");
+
+const FILTROS = [["", "Todos"], ["PENDIENTE", "Pendientes"], ["VISITADO", "Visitados"]];
+const estado = (c) => (c.visita === "VISITADO" ? "VISITADO" : "PENDIENTE");
 
 const PanelClientes = () => {
   const navigate = useNavigate();
   const [clientes, setClientes] = useState(null); // null = cargando
   const [busqueda, setBusqueda] = useState("");
   const [error, setError] = useState("");
+  const [filtro, setFiltro] = useState("");
 
   // Se traen todos una vez y se filtra en el celular
   useEffect(() => {
@@ -21,7 +25,10 @@ const PanelClientes = () => {
 
   const todos = clientes || [];
   const visitados = todos.filter((c) => c.visita === "VISITADO").length;
-  const visibles = todos.filter((c) => normal(c.nombre).includes(normal(busqueda)));
+  // Lo pendiente primero: es lo que falta por hacer este mes
+  const visibles = todos
+    .filter((c) => (!filtro || estado(c) === filtro) && normal(c.nombre).includes(normal(busqueda)))
+    .sort((a, b) => (estado(a) === "VISITADO") - (estado(b) === "VISITADO"));
   const mes = new Date().toLocaleDateString("es-CO", { month: "long", year: "numeric" });
 
   return (
@@ -40,9 +47,22 @@ const PanelClientes = () => {
           <input type="search" aria-label="Buscar cliente" placeholder="Buscar cliente" value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)} />
         </div>
+        {todos.length > 0 && (
+          <div className="filtro" role="group" aria-label="Filtrar por estado">
+            {FILTROS.map(([valor, texto]) => (
+              <button type="button" key={texto} aria-pressed={filtro === valor} onClick={() => setFiltro(valor)}>
+                {texto} <span>{valor ? todos.filter((c) => estado(c) === valor).length : todos.length}</span>
+              </button>
+            ))}
+          </div>
+        )}
         {error && <p className="aviso mal" role="alert">{error}</p>}
-        {!clientes && <p className="cuenta">Cargando clientes...</p>}
-        {clientes && !error && visibles.length === 0 && <p className="cuenta">No hay clientes para mostrar.</p>}
+        {!clientes && <Esqueleto />}
+        {clientes && !error && visibles.length === 0 && (
+          filtro === "PENDIENTE" && !busqueda && todos.length > 0
+            ? <Vacio icono="check" titulo="Ya visitaste a todos">No queda ningún cliente pendiente este mes.</Vacio>
+            : <Vacio icono="users" titulo="No hay clientes para mostrar" />
+        )}
         {visibles.map((c) => (
           <button type="button" className="item" key={c.codigo}
             onClick={() => navigate("/vendedor-dashboard", { state: { cliente: { nombre: c.nombre, codigo: c.codigo } } })}>
