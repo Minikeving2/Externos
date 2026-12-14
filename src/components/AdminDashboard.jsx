@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { api, memoria } from "../api";
-import { VENDEDORES } from "../vendedores";
+import { vendedoresDe } from "../usuarios";
 import { Encabezado, Esqueleto, Icono, PestanasAdmin, Vacio } from "./ui";
 
-const nombreDe = (codigo) => VENDEDORES.find(([v]) => v === codigo)?.[1] || codigo;
 const ddmmaaaa = (iso) => iso.split("-").reverse().join("/");
 
 const aISO = (d) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
@@ -22,6 +21,17 @@ const AdminDashboard = () => {
   const [error, setError] = useState("");
   // En pantalla se omite lo que ya fija el filtro consultado; el Excel lleva todo
   const [fijo, setFijo] = useState(memoria.reporte?.fijo || { vendedor: false, fecha: false });
+
+  const [vendedores, setVendedores] = useState([]);
+  const [errorLista, setErrorLista] = useState("");
+  // Un usuario eliminado ya no está en la lista: se muestra su código
+  const nombreDe = (codigo) => vendedores.find(([v]) => v === codigo)?.[1] || codigo;
+
+  useEffect(() => {
+    api("/listarUsuarios", {})
+      .then((d) => setVendedores(vendedoresDe(d.usuarios)))
+      .catch((err) => setErrorLista(err.message));
+  }, []);
 
   useEffect(() => {
     memoria.reporte = { vendedor, fechaInicio, fechaFin, visitas, fijo };
@@ -86,7 +96,7 @@ const AdminDashboard = () => {
           <label>Vendedor
             <select className="campo" value={vendedor} onChange={(e) => setVendedor(e.target.value)}>
               <option value="">Todos</option>
-              {VENDEDORES.map(([v, nombre]) => <option key={v} value={v}>{nombre}</option>)}
+              {vendedores.map(([v, nombre]) => <option key={v} value={v}>{nombre}</option>)}
             </select>
           </label>
           <label>Desde
@@ -98,6 +108,7 @@ const AdminDashboard = () => {
           <button className="btn" disabled={cargando}><Icono n="search" /> {cargando ? "Buscando..." : "Buscar"}</button>
         </form>
 
+        {errorLista && <p className="aviso mal" role="alert">No se cargó la lista de vendedores. {errorLista}</p>}
         {error && <p className="aviso mal" role="alert">{error}</p>}
         {cargando && <Esqueleto />}
         {!cargando && !error && !visitas && (

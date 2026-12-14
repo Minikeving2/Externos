@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { cerrarSesion } from "../api";
 
@@ -15,6 +16,7 @@ const TRAZOS = {
   plus: "M10 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM3.5 20a6.5 6.5 0 0 1 13 0M19 7v6M16 10h6",
   list: "M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1",
   down: "M12 4v11M7 11l5 5 5-5M5 20h14",
+  llave: "M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM11 12l9-9M17 6l3 3M14 9l2 2",
   ojo: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z",
   ojoNo: "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM4 4l16 16",
 };
@@ -56,8 +58,22 @@ export const PestanasAdmin = () => (
   <nav className="pestanas">
     <NavLink to="/admin-dashboard"><i><Icono n="list" /></i>Reporte</NavLink>
     <NavLink to="/admin-clientes"><i><Icono n="users" /></i>Clientes</NavLink>
+    <NavLink to="/admin-usuarios"><i><Icono n="llave" /></i>Usuarios</NavLink>
   </nav>
 );
+
+// Contraseña con botón para verla; el resto de propiedades van al input
+export const CampoClave = (props) => {
+  const [ver, setVer] = useState(false);
+  return (
+    <div className="campo clave">
+      <input {...props} type={ver ? "text" : "password"} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+      <button type="button" aria-label="Mostrar contraseña" aria-pressed={ver} onClick={() => setVer(!ver)}>
+        <Icono n={ver ? "ojoNo" : "ojo"} />
+      </button>
+    </div>
+  );
+};
 
 // Estado vacío: dice qué hacer en vez de dejar la pantalla en blanco
 export const Vacio = ({ icono, titulo, children }) => (

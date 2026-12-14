@@ -1,10 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
-import { VENDEDORES } from "../vendedores";
+import { SIN_ASIGNAR, sinAsignar, zonasDe } from "../usuarios";
 import { Encabezado, Esqueleto, Icono, PestanasAdmin, Vacio, iniciales } from "./ui";
 
-const ZONAS = VENDEDORES.map(([, nombre]) => nombre);
 const normal = (t = "") => t.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
 const fecha = (iso) => iso.split("-").reverse().join("/");
 // Visita más reciente primero; las fechas vienen AAAA-MM-DD y sin visita queda al final
@@ -15,6 +14,7 @@ const AdminClientes = () => {
   const [clientes, setClientes] = useState(null); // null = cargando
   const [busqueda, setBusqueda] = useState("");
   const [zona, setZona] = useState("");
+  const [zonas, setZonas] = useState([]);
   const [borrador, setBorrador] = useState(null);
   const [errorCarga, setErrorCarga] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -47,10 +47,13 @@ const AdminClientes = () => {
     api("/buscar", { name: "" })
       .then((data) => setClientes(data.clientes || []))
       .catch((err) => setErrorCarga(err.message));
+    api("/listarUsuarios", {})
+      .then((d) => setZonas(zonasDe(d.usuarios)))
+      .catch((err) => setAviso({ mal: true, texto: `No se cargó la lista de vendedores. ${err.message}` }));
   }, []);
 
   const visibles = (clientes || [])
-    .filter((c) => (!zona || c.zona === zona) && `${normal(c.nombre)} ${c.codigo}`.includes(normal(busqueda)))
+    .filter((c) => (!zona || (zona === SIN_ASIGNAR ? sinAsignar(c, zonas) : c.zona === zona)) && `${normal(c.nombre)} ${c.codigo}`.includes(normal(busqueda)))
     .sort(porVisita);
 
   const enviar = async (ruta, cuerpo, cambiar, texto) => {
@@ -120,7 +123,8 @@ const AdminClientes = () => {
               onChange={(e) => setBorrador({ ...editando, zona: e.target.value })}>
               <option value="">Elige un vendedor</option>
               {/* Una zona que no esté en la lista se conserva como opción */}
-              {[...new Set([...ZONAS, editando.zona])].filter(Boolean).map((z) => <option key={z}>{z}</option>)}
+              {[...new Set([SIN_ASIGNAR, ...zonas, editando.zona])].filter(Boolean)
+                .map((z) => <option key={z} value={z}>{z === SIN_ASIGNAR ? "Sin asignar" : z}</option>)}
             </select>
             <button className="btn" disabled={enviando}>{enviando ? "Enviando..." : "Guardar"}</button>
             <button type="button" className="secundario" disabled={enviando}
@@ -151,7 +155,8 @@ const AdminClientes = () => {
             </div>
             <select className="campo" aria-label="Filtrar por vendedor" value={zona} onChange={(e) => setZona(e.target.value)}>
               <option value="">Todos los vendedores</option>
-              {ZONAS.map((z) => <option key={z}>{z}</option>)}
+              <option value={SIN_ASIGNAR}>Sin asignar ({(clientes || []).filter((c) => sinAsignar(c, zonas)).length})</option>
+              {zonas.map((z) => <option key={z}>{z}</option>)}
             </select>
           </div>
           {errorCarga && <p className="aviso mal" role="alert">{errorCarga}</p>}
@@ -172,7 +177,7 @@ const AdminClientes = () => {
             {visibles.map((c) => (
               <button type="button" className="item" key={c.codigo} onClick={() => abrir(c)}>
                 <b className="ini">{iniciales(c.nombre)}</b>
-                <span className="tx">{c.nombre}<small>Código {c.codigo} · {c.zona || "Sin zona"}</small></span>
+                <span className="tx">{c.nombre}<small>Código {c.codigo} · {sinAsignar(c) ? "Sin asignar" : c.zona}</small></span>
                 {c.ultimaVisita
                   ? <span className="marcador si">{fecha(c.ultimaVisita)}</span>
                   : <span className="marcador">No visitado</span>}

@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { api, sesion } from "../api";
 import Recorrido from "./Recorrido";
-import { Icono } from "./ui";
+import { CampoClave } from "./ui";
 
 const RUTAS = { admin: "/admin-dashboard", vendedor: "/vendedor-dashboard" };
 
@@ -15,7 +15,6 @@ const Login = () => {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [ver, setVer] = useState(false);
   const [error, setError] = useState(null); // { texto, campos: true si son los datos escritos }
   const [loading, setLoading] = useState(false);
   const clave = useRef(null);
@@ -69,14 +68,9 @@ const Login = () => {
           autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
           autoFocus={window.matchMedia("(pointer: fine)").matches} required />
         <label htmlFor="clave">Contraseña</label>
-        <div className="campo clave">
-          <input id="clave" ref={clave} type={ver ? "text" : "password"} value={password} {...invalido}
-            onChange={(e) => { setPassword(e.target.value); setError(null); }}
-            autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
-          <button type="button" aria-label="Mostrar contraseña" aria-pressed={ver} onClick={() => setVer(!ver)}>
-            <Icono n={ver ? "ojoNo" : "ojo"} />
-          </button>
-        </div>
+        <CampoClave id="clave" ref={clave} value={password} {...invalido}
+          onChange={(e) => { setPassword(e.target.value); setError(null); }}
+          autoComplete="current-password" required />
         {error && <p id="error" className="aviso mal" role="alert">{error.texto}</p>}
         <button className="btn" disabled={loading}>
           {loading && <span className="giro" aria-hidden="true" />}
