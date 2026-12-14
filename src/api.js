@@ -18,9 +18,13 @@ export async function api(ruta, cuerpo) {
         ...(ruta !== "/login" && { Authorization: `Bearer ${localStorage.getItem("token")}` }),
       },
       body: JSON.stringify(cuerpo),
+      // Solo el login se corta por tiempo: cortar un guardado podría duplicarlo al reintentar
+      signal: ruta === "/login" ? AbortSignal.timeout?.(15000) : undefined,
     });
-  } catch {
-    throw new Error("Sin conexión. Revisa tu internet e intenta de nuevo.");
+  } catch (err) {
+    throw new Error(err.name === "TimeoutError"
+      ? "La conexión está muy lenta. Intenta de nuevo."
+      : "Sin conexión. Revisa tu internet e intenta de nuevo.");
   }
   // Token vencido: volver al login
   if (res.status === 401 && ruta !== "/login") {
@@ -28,6 +32,11 @@ export async function api(ruta, cuerpo) {
     window.location.assign("/");
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.message || `El servidor respondió con un error (${res.status}).`);
+  if (!res.ok) {
+    const texto = res.status >= 500
+      ? "El servidor tuvo un problema. Intenta de nuevo en un momento."
+      : data.message || `El servidor respondió con un error (${res.status}).`;
+    throw Object.assign(new Error(texto), { status: res.status });
+  }
   return data;
 }
