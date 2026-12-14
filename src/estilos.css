@@ -285,3 +285,12 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 }
 @keyframes latido { to { opacity: .45; } }
 @keyframes brotar { from { opacity: 0; scale: .92; } }
+
+/* Términos en computador: fondo a todo el ancho y el texto en una columna centrada, cómoda de leer */
+@media (min-width: 900px) {
+  .pantalla.terminos { max-width: none; }
+  .terminos .cabecera, .terminos .hoja { padding-inline: max(32px, calc((100% - 760px) / 2)); }
+  .terminos .hoja { padding-top: 30px; padding-bottom: 40px; gap: 20px; }
+  .terminos .legal h2 { font-size: 18px; }
+  .terminos .legal p { font-size: 16px; line-height: 1.65; }
+}

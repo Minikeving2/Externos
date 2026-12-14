@@ -43,7 +43,7 @@ const SECCIONES = [
 ];
 
 const Terminos = () => (
-  <div className="pantalla">
+  <div className="pantalla terminos">
     <header className="cabecera corta">
       <div className="barra">
         <Link to="/" className="redondo" aria-label="Volver">
