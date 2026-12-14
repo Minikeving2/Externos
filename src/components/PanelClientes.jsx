@@ -1,12 +1,16 @@
+// "Mis clientes": los clientes del vendedor y cuáles le faltan por visitar este mes.
+// Tocar uno abre una visita nueva con ese cliente ya elegido.
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../api";
-import { Encabezado, Esqueleto, Icono, Pestanas, Vacio, iniciales } from "./ui";
+import { fecha, iniciales, normal } from "../formato";
+import { Encabezado, Esqueleto, Icono, Pestanas, Vacio } from "./ui";
 
-const normal = (t = "") => t.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
-const fecha = (iso) => iso.split("-").reverse().join("/");
-
-const FILTROS = [["", "Todos"], ["PENDIENTE", "Pendientes"], ["VISITADO", "Visitados"]];
+const FILTROS = [
+  ["", "Todos"],
+  ["PENDIENTE", "Pendientes"],
+  ["VISITADO", "Visitados"],
+];
 const estado = (c) => (c.visita === "VISITADO" ? "VISITADO" : "PENDIENTE");
 
 const PanelClientes = () => {
@@ -20,7 +24,10 @@ const PanelClientes = () => {
   useEffect(() => {
     api("/panelclientes", { name: "", vendedor: localStorage.getItem("username") })
       .then((data) => setClientes(data.clientes || []))
-      .catch((err) => { setClientes([]); setError(err.message); });
+      .catch((err) => {
+        setClientes([]);
+        setError(err.message);
+      });
   }, []);
 
   const todos = clientes || [];
@@ -36,7 +43,9 @@ const PanelClientes = () => {
       <Encabezado titulo="Mis clientes" sub={mes}>
         {todos.length > 0 && (
           <div className="avance">
-            <span><b>{visitados}</b> de {todos.length} visitados</span>
+            <span>
+              <b>{visitados}</b> de {todos.length} visitados
+            </span>
             <progress value={visitados} max={todos.length} />
           </div>
         )}
@@ -44,8 +53,13 @@ const PanelClientes = () => {
       <main className="hoja">
         <div className="campo">
           <Icono n="search" />
-          <input type="search" aria-label="Buscar cliente" placeholder="Buscar cliente" value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)} />
+          <input
+            type="search"
+            aria-label="Buscar cliente"
+            placeholder="Buscar cliente"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+          />
         </div>
         {todos.length > 0 && (
           <div className="filtro" role="group" aria-label="Filtrar por estado">
@@ -56,24 +70,43 @@ const PanelClientes = () => {
             ))}
           </div>
         )}
-        {error && <p className="aviso mal" role="alert">{error}</p>}
-        {!clientes && <Esqueleto />}
-        {clientes && !error && visibles.length === 0 && (
-          filtro === "PENDIENTE" && !busqueda && todos.length > 0
-            ? <Vacio icono="check" titulo="Ya visitaste a todos">No queda ningún cliente pendiente este mes.</Vacio>
-            : <Vacio icono="users" titulo="No hay clientes para mostrar" />
+        {error && (
+          <p className="aviso mal" role="alert">
+            {error}
+          </p>
         )}
+        {!clientes && <Esqueleto />}
+        {clientes &&
+          !error &&
+          visibles.length === 0 &&
+          (filtro === "PENDIENTE" && !busqueda && todos.length > 0 ? (
+            <Vacio icono="check" titulo="Ya visitaste a todos">
+              No queda ningún cliente pendiente este mes.
+            </Vacio>
+          ) : (
+            <Vacio icono="users" titulo="No hay clientes para mostrar" />
+          ))}
         {visibles.map((c) => (
-          <button type="button" className="item" key={c.codigo}
-            onClick={() => navigate("/vendedor-dashboard", { state: { cliente: { nombre: c.nombre, codigo: c.codigo } } })}>
+          <button
+            type="button"
+            className="item"
+            key={c.codigo}
+            onClick={() =>
+              navigate("/vendedor-dashboard", { state: { cliente: { nombre: c.nombre, codigo: c.codigo } } })
+            }
+          >
             <b className="ini">{iniciales(c.nombre)}</b>
             <span className="tx">
               {c.nombre}
               <small>{c.ultimaVisita ? `Última: ${fecha(c.ultimaVisita)}` : "Sin visitas registradas"}</small>
             </span>
-            {c.visita === "VISITADO"
-              ? <span className="marcador si"><Icono n="check" s={12} /> Visitado</span>
-              : <span className="marcador">Pendiente</span>}
+            {c.visita === "VISITADO" ? (
+              <span className="marcador si">
+                <Icono n="check" s={12} /> Visitado
+              </span>
+            ) : (
+              <span className="marcador">Pendiente</span>
+            )}
           </button>
         ))}
       </main>

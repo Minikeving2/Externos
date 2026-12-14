@@ -1,8 +1,10 @@
+// "Nueva visita": el vendedor elige cliente y tipo, y se guarda con su ubicación.
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { api } from "../api";
 import BuscarCliente from "./BuscarCliente";
-import { Encabezado, Icono, Pestanas, iniciales } from "./ui";
+import { iniciales } from "../formato";
+import { Aviso, Encabezado, Icono, Pestanas } from "./ui";
 
 const TIPOS = [
   ["RECAUDO CARTERA", "Recaudo cartera", "money"],
@@ -12,13 +14,14 @@ const TIPOS = [
 ];
 const SIN_CLIENTE = { nombre: "", codigo: "" };
 
+// La geolocalización del navegador usa callbacks: aquí se convierte en promesa
 const ubicacion = () =>
   new Promise((resolve, reject) => {
     if (!navigator.geolocation) return reject(new Error("Este dispositivo no permite obtener la ubicación."));
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => resolve({ latitud: coords.latitude, longitud: coords.longitude }),
       () => reject(new Error("No se pudo obtener la ubicación. Activa el GPS, da permiso e intenta de nuevo.")),
-      { enableHighAccuracy: true, timeout: 15000 }
+      { enableHighAccuracy: true, timeout: 15000 },
     );
   });
 
@@ -43,6 +46,7 @@ const VendedorDashboard = () => {
     }
   }, [clave, cliente, observacion, tipoVisita]);
 
+  // La fecha y la hora que valen son las del servidor (ver la Lambda saveVisita)
   const guardar = async (e) => {
     e.preventDefault();
     if (!cliente.nombre) return setAviso({ mal: true, texto: "Primero elige el cliente." });
@@ -75,7 +79,11 @@ const VendedorDashboard = () => {
     return (
       <BuscarCliente
         onVolver={() => setBuscando(false)}
-        onElegir={(c) => { setCliente(c); setAviso(null); setBuscando(false); }}
+        onElegir={(c) => {
+          setCliente(c);
+          setAviso(null);
+          setBuscando(false);
+        }}
       />
     );
 
@@ -89,33 +97,53 @@ const VendedorDashboard = () => {
         <button type="button" className="campo selector" onClick={() => setBuscando(true)}>
           {cliente.nombre ? <b className="ini">{iniciales(cliente.nombre)}</b> : <Icono n="search" />}
           {cliente.nombre ? (
-            <span className="tx">{cliente.nombre}<small>{cliente.codigo ? `Código ${cliente.codigo}` : "Escrito a mano"}</small></span>
+            <span className="tx">
+              {cliente.nombre}
+              <small>{cliente.codigo ? `Código ${cliente.codigo}` : "Escrito a mano"}</small>
+            </span>
           ) : (
             <span>Buscar o escribir nombre</span>
           )}
         </button>
 
-        <span className="etiqueta" id="tipo">Tipo de impacto</span>
+        <span className="etiqueta" id="tipo">
+          Tipo de impacto
+        </span>
         <div className="dos" role="group" aria-labelledby="tipo">
           {TIPOS.map(([valor, texto, icono]) => (
-            <button type="button" key={valor} className="opcion" aria-pressed={tipoVisita === valor}
-              onClick={() => setTipoVisita(tipoVisita === valor ? "" : valor)}>
+            <button
+              type="button"
+              key={valor}
+              className="opcion"
+              aria-pressed={tipoVisita === valor}
+              onClick={() => setTipoVisita(tipoVisita === valor ? "" : valor)}
+            >
               <Icono n={icono} s={26} />
               {texto}
-              {tipoVisita === valor && <em><Icono n="check" s={14} /></em>}
+              {tipoVisita === valor && (
+                <em>
+                  <Icono n="check" s={14} />
+                </em>
+              )}
             </button>
           ))}
         </div>
 
         <label htmlFor="obs">Observación</label>
-        <textarea id="obs" className="campo" rows="3" placeholder="Opcional" value={observacion}
-          onChange={(e) => setObservacion(e.target.value)} />
+        <textarea
+          id="obs"
+          className="campo"
+          rows="3"
+          placeholder="Opcional"
+          value={observacion}
+          onChange={(e) => setObservacion(e.target.value)}
+        />
       </main>
       <div className="pie">
         {aviso && (
-          <p className={`aviso ${aviso.mal ? "mal" : "bien"}`} role="alert">
+          <Aviso mal={aviso.mal}>
             {!aviso.mal && <Icono n="check" s={18} />} {aviso.texto}
-          </p>
+          </Aviso>
         )}
         <button className="btn" disabled={guardando}>
           {guardando ? <span className="giro" aria-hidden="true" /> : <Icono n="pin" />}

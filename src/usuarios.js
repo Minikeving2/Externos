@@ -8,7 +8,14 @@ export const vendedoresDe = (usuarios) =>
     .map((u) => [u.user, u.zona || u.nombre || u.user])
     .sort((a, b) => a[1].localeCompare(b[1]));
 
-export const zonasDe = (usuarios) => [...new Set(vendedores(usuarios).map((u) => u.zona).filter(Boolean))].sort();
+export const zonasDe = (usuarios) =>
+  [
+    ...new Set(
+      vendedores(usuarios)
+        .map((u) => u.zona)
+        .filter(Boolean),
+    ),
+  ].sort();
 
 // Con la lista de zonas, también cuenta las que ya no tiene ningún vendedor
 export const sinAsignar = (cliente, zonas) =>

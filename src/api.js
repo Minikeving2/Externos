@@ -1,3 +1,4 @@
+// Único punto de contacto con el servidor (las Lambdas) y manejo de la sesión.
 const BASE = "https://re5gs22uz2.execute-api.sa-east-1.amazonaws.com";
 
 // Lo que una pantalla recuerda al cambiar de pestaña (solo mientras la página sigue abierta)
@@ -32,9 +33,11 @@ export async function api(ruta, cuerpo) {
       signal: ruta === "/login" ? AbortSignal.timeout?.(15000) : undefined,
     });
   } catch (err) {
-    throw new Error(err.name === "TimeoutError"
-      ? "La conexión está muy lenta. Intenta de nuevo."
-      : "Sin conexión. Revisa tu internet e intenta de nuevo.");
+    throw new Error(
+      err.name === "TimeoutError"
+        ? "La conexión está muy lenta. Intenta de nuevo."
+        : "Sin conexión. Revisa tu internet e intenta de nuevo.",
+    );
   }
   // Token vencido: volver al login
   if (res.status === 401 && ruta !== "/login") {
@@ -43,9 +46,10 @@ export async function api(ruta, cuerpo) {
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const texto = res.status >= 500
-      ? "El servidor tuvo un problema. Intenta de nuevo en un momento."
-      : data.message || `El servidor respondió con un error (${res.status}).`;
+    const texto =
+      res.status >= 500
+        ? "El servidor tuvo un problema. Intenta de nuevo en un momento."
+        : data.message || `El servidor respondió con un error (${res.status}).`;
     throw Object.assign(new Error(texto), { status: res.status });
   }
   return data;

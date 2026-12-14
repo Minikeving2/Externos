@@ -1,8 +1,14 @@
 // Plano abstracto con la ruta de una jornada. Es decorativo: no muestra datos ni lugares reales.
 const RUTA = "M30 200H90V140H210V80H330";
-const PARADAS = [[30, 200], [150, 140], [210, 80]];
+const PARADAS = [
+  [30, 200],
+  [150, 140],
+  [210, 80],
+];
 // Las calles salen del viewBox a propósito (.marca las recorta) y así cubren cualquier tamaño
-const CALLES = Array.from({ length: 41 }, (_, i) => `M${-1170 + i * 60} -900V1200M-900 ${-1180 + i * 60}H1300`).join("");
+const CALLES = Array.from({ length: 41 }, (_, i) => `M${-1170 + i * 60} -900V1200M-900 ${-1180 + i * 60}H1300`).join(
+  "",
+);
 
 const Recorrido = () => (
   <svg className="recorrido" viewBox="0 0 360 230" fill="none" aria-hidden="true">

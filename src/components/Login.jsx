@@ -1,9 +1,11 @@
+// Pantalla de inicio de sesión.
 import { useRef, useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { api, sesion } from "../api";
 import Recorrido from "./Recorrido";
 import { CampoClave } from "./ui";
 
+// A dónde va cada rol después de entrar
 const RUTAS = { admin: "/admin-dashboard", vendedor: "/vendedor-dashboard" };
 
 const saludo = () => {
@@ -49,7 +51,14 @@ const Login = () => {
     <main className="pantalla acceso">
       <div className="marca">
         <div className="logo">
-          <svg viewBox="0 0 24 26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 26"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21ZM12 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" />
             <ellipse cx="12" cy="22" rx="9" ry="2.8" opacity=".5" />
           </svg>
@@ -63,20 +72,50 @@ const Login = () => {
       <form className="hoja" onSubmit={entrar}>
         <h2>{saludo()}</h2>
         <label htmlFor="usuario">Usuario</label>
-        <input id="usuario" className="campo" value={username} {...invalido}
-          onChange={(e) => { setUsername(e.target.value); setError(null); }}
-          autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-          autoFocus={window.matchMedia("(pointer: fine)").matches} required />
+        <input
+          id="usuario"
+          className="campo"
+          value={username}
+          {...invalido}
+          onChange={(e) => {
+            setUsername(e.target.value);
+            setError(null);
+          }}
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          autoFocus={window.matchMedia("(pointer: fine)").matches}
+          required
+        />
         <label htmlFor="clave">Contraseña</label>
-        <CampoClave id="clave" ref={clave} value={password} {...invalido}
-          onChange={(e) => { setPassword(e.target.value); setError(null); }}
-          autoComplete="current-password" required />
-        {error && <p id="error" className="aviso mal" role="alert">{error.texto}</p>}
+        <CampoClave
+          id="clave"
+          ref={clave}
+          value={password}
+          {...invalido}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            setError(null);
+          }}
+          autoComplete="current-password"
+          required
+        />
+        {error && (
+          <p id="error" className="aviso mal" role="alert">
+            {error.texto}
+          </p>
+        )}
         <button className="btn" disabled={loading}>
           {loading && <span className="giro" aria-hidden="true" />}
           {loading ? "Entrando..." : "Iniciar sesión"}
         </button>
         <p className="ayuda">¿No puedes entrar? Habla con tu administrador.</p>
+        <footer className="credito">
+          <Link to="/terminos">Términos y condiciones</Link>
+          <br />
+          Creado por Kevin García · <a href="mailto:kevingarcia4171@gmail.com">kevingarcia4171@gmail.com</a>
+        </footer>
       </form>
     </main>
   );

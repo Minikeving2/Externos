@@ -12,8 +12,6 @@
     "test": "node --test \"lambdas/pruebas/*.test.mjs\""
   },
   "dependencies": {
-    "bootstrap": "^5.3.3",
-    "externos": "file:",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.1.5",

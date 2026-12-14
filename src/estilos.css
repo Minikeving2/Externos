@@ -98,6 +98,12 @@ textarea.campo { display: block; padding: 12px 14px; resize: none; }
 .acceso label { font-size: 14px; }
 .acceso .btn { margin-top: 14px; }
 .ayuda { text-align: center; color: var(--suave); font-size: 13.5px; margin-top: 8px; }
+.credito { text-align: center; color: var(--suave); font-size: 11px; margin-top: 10px; }
+.credito a { color: inherit; }
+.legal h2 { font-size: 15px; font-weight: 800; margin: 8px 0 4px; }
+.legal p { font-size: 14px; line-height: 1.55; color: var(--suave); }
+a.redondo { display: grid; place-items: center; color: inherit; }
+a.redondo + h1 { margin-right: auto; font-size: 19px; }
 .clave { padding-right: 3px; }
 .clave button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 11px; color: var(--suave); }
 .campo:has([aria-invalid="true"]), .campo[aria-invalid="true"] { border-color: #b3261e; }
