@@ -35,7 +35,7 @@ Reemplaza `index.mjs` (el `token.mjs` no cambia).
 
 | Lambda | Carpeta | Qué cambia | Permiso nuevo |
 |---|---|---|---|
-| Crear usuario | `lambdas/crearUsuario` | Contraseña de 8 o más, zona automática y sin repetir | `GetItem`, `Scan` en `USUARIOS` (además de `PutItem`) |
+| Crear usuario | `lambdas/crearUsuario` | Contraseña de 4 o más, zona automática y sin repetir | `GetItem`, `Scan` en `USUARIOS` (además de `PutItem`) |
 | `panelclientes` | `lambdas/panelclientes` | La zona sale de `USUARIOS` | `GetItem` en `USUARIOS` |
 | `saveVisita` | `lambdas/saveVisita` | Fecha y hora del servidor; exige ubicación | `GetItem` en `USUARIOS` |
 

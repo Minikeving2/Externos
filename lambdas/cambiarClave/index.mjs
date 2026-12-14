@@ -19,7 +19,7 @@ export const handler = async (event) => {
 
         const { user, password } = JSON.parse(event.body);
         if (typeof user !== "string" || !user) return responder(400, { message: "Falta el usuario" });
-        if (typeof password !== "string" || password.length < 8) return responder(400, { message: "La contraseña debe tener al menos 8 caracteres" });
+        if (typeof password !== "string" || password.length < 4) return responder(400, { message: "La contraseña debe tener al menos 4 caracteres" });
 
         const salt = randomBytes(16).toString("hex");
 

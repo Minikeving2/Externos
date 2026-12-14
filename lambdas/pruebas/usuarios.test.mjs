@@ -14,7 +14,7 @@ const pedir = async (fn, cuerpo, quien = admin) => {
   const r = await fn(evento(cuerpo, quien));
   return { estado: r.statusCode, ...JSON.parse(r.body) };
 };
-const nuevo = { user: "V0050", password: "12345678", nombre: " Zoé ", rol: "vendedor" };
+const nuevo = { user: "V0050", password: "1234", nombre: " Zoé ", rol: "vendedor" };
 
 test("las cuatro exigen admin", async () => {
   simular();
@@ -35,7 +35,7 @@ test("listar no devuelve password ni salt y junta las páginas", async () => {
 
 test("crear: datos inválidos dan 400 sin guardar", async () => {
   const llamadas = simular(() => ({ Items: [] }));
-  for (const mal of [{ password: "1234567" }, { user: "v 0050" }, { nombre: "sin asignar" }, { rol: "jefe" }, { nombre: "  " }]) {
+  for (const mal of [{ password: "123" }, { user: "v 0050" }, { nombre: "sin asignar" }, { rol: "jefe" }, { nombre: "  " }]) {
     assert.equal((await pedir(crear, { ...nuevo, ...mal })).estado, 400, JSON.stringify(mal));
   }
   assert.ok(!llamadas.some((l) => l.comando === "Put"));
@@ -58,7 +58,7 @@ test("cambiar clave: el hash nuevo verifica con la sal nueva", async () => {
   assert.equal((await pedir(cambiar, { user: "a", password: "claveNueva1" })).estado, 200);
   const v = llamadas.find((l) => l.comando === "Update").input.ExpressionAttributeValues;
   assert.equal(scryptSync("claveNueva1", v[":sal"], 64).toString("hex"), v[":clave"]);
-  assert.equal((await pedir(cambiar, { user: "a", password: "corta" })).estado, 400);
+  assert.equal((await pedir(cambiar, { user: "a", password: "abc" })).estado, 400);
 });
 
 test("cambiar clave: usuario inexistente da 404", async () => {

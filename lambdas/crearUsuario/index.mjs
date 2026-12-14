@@ -36,7 +36,7 @@ export const handler = async (event) => {
         const zona = rol === "vendedor" ? nombre.toUpperCase() : "";
 
         if (!user || /\s/.test(user)) return responder(400, { message: "El usuario no puede estar vacío ni tener espacios" });
-        if (typeof password !== "string" || password.length < 8) return responder(400, { message: "La contraseña debe tener al menos 8 caracteres" });
+        if (typeof password !== "string" || password.length < 4) return responder(400, { message: "La contraseña debe tener al menos 4 caracteres" });
         if (!["admin", "vendedor"].includes(rol)) return responder(400, { message: "El rol no es admin ni vendedor" });
         if (!nombre || zona === "SIN ASIGNAR") return responder(400, { message: "Escribe un nombre válido" });
         if (zona && await zonaOcupada(zona)) return responder(409, { message: "Ya hay un vendedor con ese nombre" });

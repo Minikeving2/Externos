@@ -90,8 +90,8 @@ const AdminUsuarios = () => {
             <label htmlFor="user">Usuario para entrar</label>
             <input id="user" className="campo" required autoComplete="off" autoCapitalize="none" autoCorrect="off"
               spellCheck={false} pattern="\S+" title="Sin espacios" {...campo("user")} />
-            <label htmlFor="clave">Contraseña (mínimo 8 caracteres)</label>
-            <CampoClave id="clave" autoComplete="new-password" minLength={8} required {...campo("password")} />
+            <label htmlFor="clave">Contraseña (mínimo 4 caracteres)</label>
+            <CampoClave id="clave" autoComplete="new-password" minLength={4} required {...campo("password")} />
             <label htmlFor="nombre">Nombre</label>
             <input id="nombre" className="campo" required autoComplete="off" {...campo("nombre")} />
             <label htmlFor="rol">Rol</label>
@@ -106,8 +106,8 @@ const AdminUsuarios = () => {
         <main className="hoja" key="usuario">
           <form className="edicion" onSubmit={cambiarClave}>
             <p className="tx">{elegido.nombre || elegido.user}<small>Usuario {elegido.user} · {ROLES[elegido.rol] || elegido.rol}</small></p>
-            <label htmlFor="clave">Contraseña nueva (mínimo 8 caracteres)</label>
-            <CampoClave id="clave" autoComplete="new-password" minLength={8} required {...campo("password")} />
+            <label htmlFor="clave">Contraseña nueva (mínimo 4 caracteres)</label>
+            <CampoClave id="clave" autoComplete="new-password" minLength={4} required {...campo("password")} />
             <button className="btn" disabled={enviando}>{enviando ? "Enviando..." : "Cambiar contraseña"}</button>
             <button type="button" className="secundario" disabled={enviando} onClick={() => { cerrar(); setAviso(null); }}>Volver</button>
             {elegido.user !== yo && (
