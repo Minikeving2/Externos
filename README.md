@@ -17,6 +17,7 @@ Aplicación web para registrar visitas comerciales a clientes. Cumple dos objeti
 
 - Consultar visitas por vendedor y rango de fechas, abrirlas en Google Maps y exportarlas a Excel.
 - Crear, editar, reasignar y eliminar clientes.
+- Actualizar los clientes desde un Excel con las columnas `CODIGO`, `nombre`, `direccion` y `zona` (las dos últimas opcionales; una celda vacía deja al cliente sin asignar): crea los nuevos, actualiza los existentes y **elimina los que no estén**. Antes muestra los cambios y al confirmar descarga un respaldo.
 - Crear usuarios, cambiar contraseñas y eliminarlos. Al eliminar un vendedor, sus clientes quedan **sin asignar**.
 
 No hay modo sin conexión: guardar una visita requiere internet y GPS.
@@ -30,7 +31,7 @@ No hay modo sin conexión: guardar una visita requiere internet y GPS.
 | Excel | `xlsx` |
 | Servidor | AWS Lambda (Node.js) y API Gateway, región `sa-east-1` |
 | Base de datos | Amazon DynamoDB |
-| Publicación | GitHub Pages (rama `gh-pages`) |
+| Publicación | Cloudflare |
 
 ## Estructura
 
@@ -64,7 +65,6 @@ npm run dev
 | `npm test` | Ejecutar las pruebas (no tocan AWS) |
 | `npm run build` | Generar la versión de producción en `dist/` |
 | `npm run preview` | Probar la versión de producción |
-| `npm run deploy` | Construir y publicar en GitHub Pages |
 
 La URL de la API está fija en `src/api.js`. En local se usa **la misma API de producción**: no pruebes con datos reales.
 
@@ -101,7 +101,7 @@ Códigos: `200`/`201` correcto, `400` datos no válidos, `401` sin sesión, `403
 | Tabla | Clave | Otros campos |
 |---|---|---|
 | `USUARIOS` | `user` | `password` (hash `scrypt`), `salt`, `nombre`, `rol` (`admin` o `vendedor`), `zona` |
-| `CLIENTES` | `CODIGO` | `nombre`, `zona` (o `SIN ASIGNAR`), `ultimaVisita` |
+| `CLIENTES` | `CODIGO` | `nombre`, `zona` (o `SIN ASIGNAR`), `direccion`, `ultimaVisita` |
 | `VISITA` | `id` | `fecha`, `hora`, `vendedor`, `clienteCodigo`, `clienteNombre`, `tipoVisita`, `observacion`, `latitud`, `longitud` |
 | `CONTADORES` | `id` | `VALOR` (siguiente número de visita) |
 
@@ -128,7 +128,7 @@ Sigue el orden: la web se publica al final.
    | `eliminarUsuario` (tiempo de espera 30 s) | `GetItem`, `Scan`, `DeleteItem` en USUARIOS; `Scan`, `UpdateItem` en CLIENTES |
 
 3. **API Gateway.** Una ruta `POST` por operación, CORS con las cabeceras `content-type` y `authorization`, y límite de peticiones en `/login`.
-4. **Web.** `npm run deploy`.
+4. **Web.** En Cloudflare: comando de compilación `npm run build`, carpeta de salida `dist`.
 5. **Prueba con datos inventados:** crea un vendedor y un cliente, guarda una visita, revisa que salga en el reporte y elimina ambos.
 
 Para poder revertir, anota antes la versión de cada Lambda y el commit de la web.

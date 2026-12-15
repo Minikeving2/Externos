@@ -38,6 +38,7 @@ export const handler = async (event) => {
                 codigo: cliente.CODIGO,
                 nombre: cliente.nombre,
                 zona: cliente.zona,
+                direccion: cliente.direccion,
                 ultimaVisita: cliente.ultimaVisita,
             })),
         });

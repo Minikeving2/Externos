@@ -2,9 +2,10 @@
 // Solo muestra: los datos y los filtros viven en AdminClientes para no perderse al editar un cliente.
 import { fecha, iniciales } from "../formato";
 import { SIN_ASIGNAR, sinAsignar } from "../usuarios";
+import ImportarClientes from "./ImportarClientes";
 import { Esqueleto, Icono, Vacio } from "./ui";
 
-const ListaClientes = ({ ref, clientes, visibles, zonas, busqueda, onBuscar, zona, onZona, error, onAbrir }) => (
+const ListaClientes = ({ ref, clientes, visibles, zonas, busqueda, onBuscar, zona, onZona, error, onAbrir, onClientes, onAviso }) => (
   <main className="hoja" ref={ref}>
     <div className="buscador">
       <div className="campo">
@@ -38,6 +39,7 @@ const ListaClientes = ({ ref, clientes, visibles, zonas, busqueda, onBuscar, zon
         <button type="button" className="enlace" onClick={() => onAbrir({ nuevo: true, codigo: "" })}>
           <Icono n="plus" /> Agregar cliente
         </button>
+        <ImportarClientes zonas={zonas} onClientes={onClientes} onAviso={onAviso} />
       </div>
     )}
     {clientes && visibles.length === 0 && (

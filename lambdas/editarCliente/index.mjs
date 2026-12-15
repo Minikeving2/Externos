@@ -18,6 +18,7 @@ export const handler = async (event) => {
         const { codigo } = datos;
         const nombre = limpio(datos.nombre);
         const zona = limpio(datos.zona);
+        const direccion = limpio(datos.direccion); // opcional: si no llega, se conserva
         if (typeof codigo !== "string" || !codigo || !nombre || !zona) {
             return responder(400, { message: "Faltan el código, el nombre o la zona" });
         }
@@ -26,9 +27,9 @@ export const handler = async (event) => {
         await ddbDocClient.send(new UpdateCommand({
             TableName: "CLIENTES",
             Key: { CODIGO: codigo },
-            UpdateExpression: "SET nombre = :nombre, zona = :zona",
+            UpdateExpression: "SET nombre = :nombre, zona = :zona" + (direccion ? ", direccion = :direccion" : ""),
             ConditionExpression: "attribute_exists(CODIGO)",
-            ExpressionAttributeValues: { ":nombre": nombre, ":zona": zona },
+            ExpressionAttributeValues: { ":nombre": nombre, ":zona": zona, ...(direccion && { ":direccion": direccion }) },
         }));
 
         return responder(200, { message: "Cliente actualizado" });

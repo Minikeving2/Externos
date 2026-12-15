@@ -158,6 +158,8 @@ const AdminClientes = () => {
           zona={zona}
           onZona={setZona}
           onAbrir={abrir}
+          onClientes={setClientes}
+          onAviso={setAviso}
         />
       )}
       {/* Fuera del scroll para que se vea aunque la lista esté abajo */}
