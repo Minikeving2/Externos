@@ -6,6 +6,7 @@ import { simular, evento } from "./dynamo.mjs";
 
 const { handler: editar } = await import("../editarCliente/index.mjs");
 const { handler: buscar } = await import("../buscar/index.mjs");
+const { handler: panel } = await import("../panelclientes/index.mjs");
 const admin = { username: "jefe", rol: "admin" };
 
 const leer = (filas) => {
@@ -38,5 +39,11 @@ test("editarCliente guarda la dirección solo si llega", async () => {
 test("buscar devuelve la dirección", async () => {
   simular(() => ({ Items: [{ CODIGO: "1", nombre: "A", direccion: "CL 1" }] }));
   const r = await buscar(evento({ name: "" }, admin));
+  assert.equal(JSON.parse(r.body).clientes[0].direccion, "CL 1");
+});
+
+test("panelclientes devuelve la dirección al vendedor", async () => {
+  simular(() => ({ Item: { zona: "ZOE" }, Items: [{ CODIGO: "1", nombre: "A", zona: "ZOE", direccion: "CL 1" }] }));
+  const r = await panel(evento({ name: "" }, { username: "zoe", rol: "vendedor" }));
   assert.equal(JSON.parse(r.body).clientes[0].direccion, "CL 1");
 });

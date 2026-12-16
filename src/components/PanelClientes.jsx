@@ -98,6 +98,7 @@ const PanelClientes = () => {
             <b className="ini">{iniciales(c.nombre)}</b>
             <span className="tx">
               {c.nombre}
+              {c.direccion && <small>{c.direccion}</small>}
               <small>{c.ultimaVisita ? `Última: ${fecha(c.ultimaVisita)}` : "Sin visitas registradas"}</small>
             </span>
             {c.visita === "VISITADO" ? (
